@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["cryptography==50.0.2"]  # la misma que uv.lock
+# dependencies = ["cryptography==51.0.1"]  # la misma que uv.lock
 # ///
 """Firma una versión de Luzeira para que la app la acepte como actualización (ADR-006).
 

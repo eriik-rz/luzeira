@@ -43,7 +43,7 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
-    "distlib==0.4.4",
+    "distlib==0.4.5",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]
