@@ -65,10 +65,14 @@ jobs:
         with:
           version: "0.10.9"
           enable-cache: false
+      # Excepción GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940, Pillow <= 13.0.0, sin versión
+      # corregida el 2026-12-25): una división en ImageMath puede cerrar el programa.
+      # Luzeira no usa ImageMath, y lo vigila test_ci.py. Quitarla (aquí y su test) en
+      # cuanto Pillow publique la corrección y se suba en uv.lock.
       - name: pip-audit (las versiones exactas de uv.lock, con sus hashes)
         run: |
           uv export --frozen --format requirements.txt --no-emit-project -o requisitos-auditoria.txt
-          uvx pip-audit==2.10.1 --strict --require-hashes --disable-pip -r requisitos-auditoria.txt
+          uvx pip-audit==2.10.1 --strict --require-hashes --disable-pip --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r requisitos-auditoria.txt
 
   npm-audit:
     runs-on: ubuntu-24.04

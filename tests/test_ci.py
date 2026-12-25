@@ -248,3 +248,12 @@ def test_multiline_steps_on_windows_stop_at_the_first_failure(path):
             shell = re.search(r"^        shell: (\w+)", step, re.MULTILINE)
             effective = shell.group(1) if shell else ("bash" if job_bash else "por defecto")
             assert effective in {"bash", "pwsh"}, f"{path.name}/{name}: {commands[0].strip()}"
+
+
+def test_imagemath_is_not_used_while_its_advisory_is_ignored():
+    # seguridad.yml ignora GHSA-rr9w-vmjp-9cg9 (Pillow) solo porque Luzeira no usa
+    # ImageMath. Si alguien lo importa, la excepción deja de valer.
+    sources = list((ROOT / "src").rglob("*.py"))
+    assert sources
+    users = [p.name for p in sources if "ImageMath" in p.read_text(encoding="utf-8")]
+    assert users == []
