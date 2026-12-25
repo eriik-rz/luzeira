@@ -93,7 +93,7 @@ jobs:
         run: |
           $rc = Get-Content publish/LuzeiraSensores.runtimeconfig.json -Raw | ConvertFrom-Json
           if ($rc.runtimeOptions.configProperties.'System.StartupHookProvider.IsSupported' -ne $false) { throw "startup hooks activados" }
-          if ($rc.runtimeOptions.includedFrameworks[0].version -ne "10.0.15") { throw "otro runtime de .NET" }
+          if ($rc.runtimeOptions.includedFrameworks[0].version -ne "10.0.16") { throw "otro runtime de .NET" }
           foreach ($f in "coreclr.dll", "LuzeiraSensores.dll", "LibreHardwareMonitorLib.dll") {
             if (-not (Test-Path "publish/$f")) { throw "falta ${f}: ¿fichero único?" }
           }

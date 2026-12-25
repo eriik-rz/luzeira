@@ -168,9 +168,9 @@ def test_ci_builds_and_tests_the_sensors_module():
     # Publicación en limpio y comprobada (ADR-008, punto 2).
     assert job.index("Remove-Item -Recurse -Force publish") < job.index("dotnet publish")
     assert "System.StartupHookProvider.IsSupported" in job and "coreclr.dll" in job
-    assert '"10.0.15"' in job
+    assert '"10.0.16"' in job
     csproj = _text(ROOT / "modulo-sensores" / "src" / "LuzeiraSensores" / "LuzeiraSensores.csproj")
-    assert "<RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>" in csproj
+    assert "<RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>" in csproj
     # El job de Python tiene el SDK: si no, el test cruzado C# ↔ Python se saltaría.
     assert "global-json-file: modulo-sensores/global.json" in jobs["verdes"]
 

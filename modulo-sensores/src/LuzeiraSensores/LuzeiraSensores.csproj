@@ -22,7 +22,7 @@
     <!-- El .NET que va dentro del binario SYSTEM, fijado (no «el último parche que tenga
          el SDK»). El runtime pack no entra en packages.lock.json: lo fija esta línea y
          lo comprueba la firma (nuget.config). Subirlo a mano con cada parche de .NET. -->
-    <RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
     <UseAppHost>true</UseAppHost>
     <PublishSingleFile>false</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>

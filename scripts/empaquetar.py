@@ -50,7 +50,7 @@ EDITOR_INDEX = ROOT / "src" / "luzeira" / "editor" / "web" / "index.html"
 MODULE_DIR = ROOT / "modulo-sensores"
 MODULE_ISS = ROOT / "instalador" / "luzeira-sensores.iss"
 #: El runtime de .NET que va dentro del módulo (``RuntimeFrameworkVersion``, ADR-008).
-MODULE_RUNTIME = "10.0.15"
+MODULE_RUNTIME = "10.0.16"
 DEFAULT_ISCC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 7" / "ISCC.exe"
 
 #: Versión del Python embebible que se espera (la de ``.python-version`` y el desarrollo).

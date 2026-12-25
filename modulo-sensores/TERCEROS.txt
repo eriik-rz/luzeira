@@ -22,10 +22,10 @@ carpeta licencias\, junto a este fichero):
 - Mono.Posix.NETStandard 1.0.0, con sus DLL nativas MonoPosixHelper.dll y
   libMonoPosixHelper.dll - licencia de Mono (MIT en su mayor parte), la que enlaza su
   nuspec: licencias\Mono.txt (https://github.com/mono/mono/blob/main/LICENSE)
-- System.ServiceProcess.ServiceController 10.0.15, System.Diagnostics.EventLog 10.0.15,
+- System.ServiceProcess.ServiceController 10.0.16, System.Diagnostics.EventLog 10.0.16,
   System.Management 10.0.2, System.CodeDom 10.0.2, System.IO.Ports 10.0.3,
   System.IO.FileSystem.AccessControl 5.0.0 - MIT (Microsoft, https://github.com/dotnet/runtime)
-- El entorno de .NET 10.0.15 (self-contained) - MIT (https://github.com/dotnet/runtime)
+- El entorno de .NET 10.0.16 (self-contained) - MIT (https://github.com/dotnet/runtime)
   Licencia: licencias\MIT-dotnet.txt. Avisos de los componentes de terceros del entorno:
   licencias\dotnet-THIRD-PARTY-NOTICES.txt (los dos, del runtime pack de NuGet)
 

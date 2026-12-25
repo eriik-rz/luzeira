@@ -17,7 +17,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Luzeira contributors</Authors>
     <Company>Luzeira contributors</Company>
     <Product>Luzeira Sensores</Product>

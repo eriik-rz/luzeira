@@ -608,7 +608,7 @@ def test_module_version_comes_from_its_own_props():
     assert f"<Version>{emp.module_version()}</Version>" in props
 
 
-def _publish(tmp_path, *, hooks=False, runtime="10.0.15", missing=None):
+def _publish(tmp_path, *, hooks=False, runtime="10.0.16", missing=None):
     import json
 
     config = {
