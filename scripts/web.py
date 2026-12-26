@@ -14,7 +14,8 @@ Qué hace:
    ``npm run dev`` (Vite mete scripts propios), y en la app la pone el servidor local.
 6. Deja sus ficheros con nombre fijo y la versión en la dirección (``pin_demo_assets``):
    así una página guardada de antes nunca pide un fichero borrado.
-7. Le pone título, descripción y ``canonical`` para los buscadores (``add_demo_seo``).
+7. La hace verse en el teléfono entera, como en un PC (``show_demo_like_a_pc``).
+8. Le pone título, descripción y ``canonical`` para los buscadores (``add_demo_seo``).
 
 Uso: ``uv run python scripts/web.py`` (necesita ``npm ci`` hecho en ``editor/``).
 Para verla: ``uv run python -m http.server -d _site 8000 --bind 127.0.0.1``.
@@ -46,6 +47,9 @@ DEMO_CSP = (
     "font-src 'self' blob: data:; connect-src 'self'; object-src 'none'; "
     "base-uri 'none'; form-action 'none'"
 )
+# Ancho con el que el teléfono dibuja la demo: cabe el editor entero y se amplía con los dedos.
+DEMO_WIDTH = 1280
+_VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />'
 _CHARSET = '<meta charset="UTF-8" />'
 
 # Lo que enseñan los buscadores de la demo. Sin esto sale con el título de la ventana de
@@ -71,6 +75,16 @@ def add_demo_csp(index: Path) -> None:
         raise SystemExit(f"{index}: no encuentro {_CHARSET} (¿ha cambiado editor/index.html?)")
     meta = f'<meta http-equiv="Content-Security-Policy" content="{DEMO_CSP}" />'
     index.write_bytes(html.replace(_CHARSET, f"{_CHARSET}\n    {meta}").encode("utf-8"))
+
+
+def show_demo_like_a_pc(index: Path) -> None:
+    """Fija el ancho de la demo en el teléfono: se ve el editor completo, como en un PC, en
+    vez de aplastado en 375 px. En un ordenador esta etiqueta no hace nada."""
+    html = index.read_bytes().decode("utf-8")
+    if html.count(_VIEWPORT) != 1:
+        raise SystemExit(f"{index}: no encuentro {_VIEWPORT} (¿ha cambiado editor/index.html?)")
+    meta = f'<meta name="viewport" content="width={DEMO_WIDTH}" />'
+    index.write_bytes(html.replace(_VIEWPORT, meta).encode("utf-8"))
 
 
 def add_demo_seo(index: Path) -> None:
@@ -129,6 +143,7 @@ def main() -> int:
     )
     pin_demo_assets(SITE / "demo")
     add_demo_csp(SITE / "demo" / "index.html")
+    show_demo_like_a_pc(SITE / "demo" / "index.html")
     add_demo_seo(SITE / "demo" / "index.html")
     themes_src = ROOT / "src" / "luzeira" / "recursos" / "temas"
     themes_dst = SITE / "demo" / "temas"

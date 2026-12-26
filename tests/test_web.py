@@ -350,6 +350,20 @@ def test_web_build_presents_the_demo_to_search_engines(tmp_path):
         assert web.DEMO_TITLE not in other and web.DEMO_DESCRIPTION not in other
 
 
+def test_demo_on_a_phone_shows_the_whole_editor_and_can_be_zoomed(tmp_path):
+    """Con ``device-width`` el editor se aplasta en 375 px y el lienzo desaparece. Y nada
+    de ``user-scalable=no`` ni ``maximum-scale``: hay que poder ampliar con los dedos."""
+    web = _web_script()
+    index = tmp_path / "index.html"
+    index.write_bytes((REPO / "editor" / "index.html").read_bytes())
+    web.show_demo_like_a_pc(index)
+    html = index.read_text(encoding="utf-8")
+    assert re.findall(r'<meta name="viewport" content="([^"]*)"', html) == ["width=1280"]
+    index.write_text("<!doctype html>", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        web.show_demo_like_a_pc(index)
+
+
 def test_web_build_fails_if_the_editor_title_changes(tmp_path):
     index = tmp_path / "index.html"
     index.write_text("<!doctype html><title>Otro</title>", encoding="utf-8")

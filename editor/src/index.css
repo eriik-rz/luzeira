@@ -144,12 +144,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .download-float:hover { transform: translateY(-2px); }
 .download-float svg { width: 20px; height: 20px; flex: none; }
-/* En el móvil el editor es más ancho que la pantalla, y `right`/`bottom` se irían con él:
-   se coloca con vw y dvh, que miden lo que se ve. */
-@media (max-width: 700px) {
-  .download-float { right: auto; bottom: auto; left: 50vw; top: calc(100dvh - 72px); transform: translateX(-50%); }
-  .download-float:hover { transform: translateX(-50%); }
-}
 /* Que lo último del panel de la derecha se pueda subir por encima del botón. */
 .app:has(.download-float) .right .panel-body { padding-bottom: 92px; }
 
@@ -457,6 +451,37 @@ textarea.input { height: auto; min-height: 60px; padding: 6px 8px; resize: verti
   .app { grid-template-columns: 216px 1fr 280px; }
   .brand small, .hide-narrow { display: none; }
 }
+
+/* La demo de la web en un hueco estrecho (el recuadro de la portada; la ventana de la app no
+   baja de 960): las tres columnas no se aplastan más, se desliza de lado. Quien se desplaza es #root y no la
+   página: así los avisos y las ventanas siguen midiéndose con la pantalla. */
+@media (max-width: 920px) {
+  #root { position: relative; overflow: auto hidden; }
+  .app { min-width: 920px; }
+}
+
+/* La demo en el teléfono se ve entera, como en el PC (``show_demo_like_a_pc``, scripts/web.py),
+   y cada uno amplía con los dedos donde quiera. Por eso el lienzo deja pasar esos gestos: se
+   toca un elemento para elegirlo y, ya elegido, se arrastra. */
+@media (pointer: coarse) {
+  .stage { touch-action: manipulation; }
+  .wbox.selected, .handle { touch-action: none; }
+}
+/* De pie sobra mucho alto: el editor conserva la forma de un monitor, en el centro, y el
+   botón de descargar va debajo, grande, porque todo se ve encogido. */
+@media (pointer: coarse) and (max-aspect-ratio: 1/1) and (min-width: 1200px) {
+  #root { display: grid; align-content: center; }
+  .app { height: 800px; }
+  .toasts { bottom: calc(50% - 344px); }
+  .download-float {
+    right: auto; left: 50%; bottom: auto; top: calc(50% + 480px); transform: translateX(-50%);
+    padding: 32px 56px; gap: 24px; font-size: 44px;
+  }
+  .download-float:hover { transform: translateX(-50%); }
+  .download-float svg { width: 52px; height: 52px; }
+  .app:has(.download-float) .right .panel-body { padding-bottom: 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }

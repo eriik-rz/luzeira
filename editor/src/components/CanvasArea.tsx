@@ -217,7 +217,7 @@ export function CanvasArea(props: Props) {
             return (
               <div
                 key={id}
-                className={`wbox${errorIds.has(id) ? ' error' : ''}${dragging === id ? ' ghost' : ''}`}
+                className={`wbox${errorIds.has(id) ? ' error' : ''}${dragging === id ? ' ghost' : ''}${id === selectedId ? ' selected' : ''}`}
                 style={{ left: b.x * zoom, top: b.y * zoom, width: b.width * zoom, height: b.height * zoom }}
                 title={`${widgetTypeInfo(w.type).label}: ${labels[i]}`}
                 onPointerDown={(e) => begin(e, id, 'move', b)}
