@@ -33,6 +33,7 @@ export const IconWarn = () => <Svg><path d="M12 4 2.8 20h18.4z" /><path d="M12 1
 export const IconInfo = () => <Svg><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8v.01" /></Svg>
 export const IconGrid = () => <Svg><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16" /></Svg>
 export const IconMore = () => <Svg><circle cx="6" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18" cy="12" r="1" /></Svg>
+export const IconDownload = () => <Svg><path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4" /></Svg>
 export const IconUpload = () => <Svg><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" /></Svg>
 export const IconAlignLeft = () => <Svg><path d="M4 6h16M4 10h10M4 14h16M4 18h10" /></Svg>
 export const IconAlignCenter = () => <Svg><path d="M4 6h16M7 10h10M4 14h16M7 18h10" /></Svg>

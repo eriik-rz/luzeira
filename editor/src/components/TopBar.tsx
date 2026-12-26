@@ -3,9 +3,13 @@
 
 import type { Info, ThemeSummary } from '../api.ts'
 import { displayPill } from '../model/contract.ts'
-import { t } from '../model/i18n.ts'
+import { currentLanguage, t } from '../model/i18n.ts'
 import { useT } from '../i18n/contexto.ts'
-import { BrandMark, IconRedo, IconSaveAs, IconSend, IconSettings, IconTrash, IconUndo } from './icons.tsx'
+import { BrandMark, IconDownload, IconRedo, IconSaveAs, IconSend, IconSettings, IconTrash, IconUndo } from './icons.tsx'
+
+// Solo en la demo de la web (scripts/web.py) y a pantalla completa: dentro de la portada
+// va en un iframe, y ahí la descarga ya está en la propia página.
+const SHOW_DOWNLOAD = import.meta.env.VITE_SIMULADO === '1' && window.self === window.top
 
 export type SaveStatus =
   | { kind: 'saved' }
@@ -73,6 +77,17 @@ export function TopBar(p: Props) {
           <small>· {t('barra.editor')}</small>
         </span>
       </div>
+      {SHOW_DOWNLOAD && (
+        <a
+          className="btn download"
+          href={currentLanguage() === 'es' ? '../#instalar' : '../en/#instalar'}
+          target="_blank"
+          rel="noopener"
+          title={t('barra.descargar.ayuda')}
+        >
+          <IconDownload /> {t('barra.descargar')}
+        </a>
+      )}
 
       <label className="sr-only" htmlFor="theme-select">
         {t('barra.tema')}

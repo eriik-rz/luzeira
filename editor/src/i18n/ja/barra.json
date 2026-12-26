@@ -11,6 +11,8 @@
   "barra.estado.sin_guardar": "未保存の変更",
   "barra.estado.sin_guardar.ayuda": "これは標準テーマです。変更は「名前を付けて保存…」でしか残せません。",
   "barra.demo": "デモ",
+  "barra.descargar": "Luzeira をダウンロード",
+  "barra.descargar.ayuda": "Windows 版を無料でダウンロードできる Luzeira のサイト（英語）を開きます。",
   "barra.editor": "テーマ エディター",
   "barra.tema": "編集中のテーマ",
   "barra.tema.ayuda": "編集中のテーマです。切り替えると別のテーマを開きます。",

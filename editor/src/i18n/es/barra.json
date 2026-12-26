@@ -11,6 +11,8 @@
   "barra.estado.sin_guardar": "Cambios sin guardar",
   "barra.estado.sin_guardar.ayuda": "Este tema es incluido: tus cambios solo se conservan con «Guardar como…».",
   "barra.demo": "demo",
+  "barra.descargar": "Descargar Luzeira",
+  "barra.descargar.ayuda": "Abre la web de Luzeira, con la descarga gratuita para Windows.",
   "barra.editor": "Editor de temas",
   "barra.tema": "Tema que estás editando",
   "barra.tema.ayuda": "Tema que estás editando. Cambia para abrir otro.",

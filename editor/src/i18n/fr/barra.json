@@ -11,6 +11,8 @@
   "barra.estado.sin_guardar": "Modifications non enregistrées",
   "barra.estado.sin_guardar.ayuda": "Ce thème est intégré : vos modifications ne sont conservées qu’avec « Enregistrer sous… ».",
   "barra.demo": "démo",
+  "barra.descargar": "Télécharger Luzeira",
+  "barra.descargar.ayuda": "Ouvre le site de Luzeira, avec le téléchargement gratuit pour Windows (en anglais).",
   "barra.editor": "Éditeur de thèmes",
   "barra.tema": "Thème en cours de modification",
   "barra.tema.ayuda": "Thème en cours de modification. Changez-le pour en ouvrir un autre.",

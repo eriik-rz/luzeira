@@ -329,6 +329,22 @@ def test_web_build_fails_if_the_editor_title_changes(tmp_path):
         _web_script().add_demo_seo(index)
 
 
+def test_home_keeps_the_search_console_tag():
+    """Google la vuelve a mirar de vez en cuando: si se borra, se pierde la verificación."""
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    head = html[: html.index("</head>")]
+    tag_id = "9bMqwTl9-Gfa8L2UwqT8jqvLvc8LLonNPQ2QwAMbTno"
+    assert head.count(f'<meta name="google-site-verification" content="{tag_id}">') == 1
+
+
+def test_the_demo_download_link_lands_on_the_install_section():
+    """«Descargar Luzeira» (solo en la demo) lleva a la sección de instalar de cada idioma."""
+    bar = (REPO / "editor" / "src" / "components" / "TopBar.tsx").read_text(encoding="utf-8")
+    assert "'../#instalar' : '../en/#instalar'" in bar
+    for rel in ("index.html", "en/index.html"):
+        assert (WEB / rel).read_text(encoding="utf-8").count('id="instalar"') == 1
+
+
 def test_editor_index_has_no_csp_meta():
     """En ``editor/index.html`` no: rompería ``npm run dev`` (Vite mete scripts en
     línea). En la app la CSP la pone el servidor local; en la web, ``scripts/web.py``."""

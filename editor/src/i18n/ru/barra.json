@@ -11,6 +11,8 @@
   "barra.estado.sin_guardar": "Есть несохранённое",
   "barra.estado.sin_guardar.ayuda": "Это встроенная тема: ваши изменения сохранятся только через «Сохранить как…».",
   "barra.demo": "демо",
+  "barra.descargar": "Скачать Luzeira",
+  "barra.descargar.ayuda": "Открывает сайт Luzeira с бесплатной версией для Windows (на английском).",
   "barra.editor": "Редактор тем",
   "barra.tema": "Редактируемая тема",
   "barra.tema.ayuda": "Редактируемая тема. Выберите другую, чтобы открыть её.",

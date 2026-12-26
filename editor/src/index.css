@@ -131,6 +131,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.small.icon { width: 26px; }
 .btn.highlight { box-shadow: 0 0 0 3px var(--accent-soft); }
 .btn.block { width: 100%; }
+/* «Descargar Luzeira» (solo en la demo de la web): es un enlace, no un botón. */
+.btn.download { border-color: var(--accent); color: var(--accent); text-decoration: none; white-space: nowrap; }
 
 /* --- Aviso de tema incluido --------------------------------------------------------- */
 

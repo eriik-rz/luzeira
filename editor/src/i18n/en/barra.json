@@ -11,6 +11,8 @@
   "barra.estado.sin_guardar": "Unsaved changes",
   "barra.estado.sin_guardar.ayuda": "This is a built-in theme: your changes are only kept with “Save as…”.",
   "barra.demo": "demo",
+  "barra.descargar": "Download Luzeira",
+  "barra.descargar.ayuda": "Opens the Luzeira website, with the free download for Windows.",
   "barra.editor": "Theme editor",
   "barra.tema": "Theme you're editing",
   "barra.tema.ayuda": "Theme you're editing. Change it to open another one.",

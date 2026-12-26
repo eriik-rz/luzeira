@@ -11,6 +11,8 @@
   "barra.estado.sin_guardar": "Kaydedilmemiş değişiklikler",
   "barra.estado.sin_guardar.ayuda": "Bu yerleşik bir tema: değişikliklerin yalnızca “Farklı kaydet…” ile korunur.",
   "barra.demo": "demo",
+  "barra.descargar": "Luzeira’yı indir",
+  "barra.descargar.ayuda": "Windows için ücretsiz indirmenin bulunduğu Luzeira sitesini açar (İngilizce).",
   "barra.editor": "Tema düzenleyici",
   "barra.tema": "Düzenlediğin tema",
   "barra.tema.ayuda": "Düzenlediğin tema. Başka birini açmak için değiştir.",
