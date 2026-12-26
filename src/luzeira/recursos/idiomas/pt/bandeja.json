@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "Não consegui baixar a versão nova. Os detalhes estão no registro.",
   "bandeja.actualizar_fallo_instalador": "Não consegui abrir o instalador da versão nova.",
   "bandeja.modulo_disponible": "Há uma versão nova do módulo “Luzeira Sensores”: a {version}. Baixe pelo menu deste ícone (“Baixar Luzeira Sensores”).",
+  "bandeja.modulo_descargando": "Baixando Luzeira Sensores {version}…",
+  "bandeja.modulo_descargado": "Luzeira Sensores {version}: baixado e verificado. Abra-o na pasta que acabou de abrir. O Windows vai pedir permissão de administrador.",
   "bandeja.pantalla_generica": "tela",
   "bandeja.no_compatible": "{device}: {model} — ainda não compatível",
   "bandeja.brillo_no_valido": "Esse brilho não está entre as opções disponíveis.",

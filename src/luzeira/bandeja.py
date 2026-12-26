@@ -25,10 +25,10 @@ import queue
 import sys
 import threading
 import time
-import webbrowser
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import BinaryIO
 
 import pystray
 from PIL import Image
@@ -137,6 +137,9 @@ MSG_UPDATE_INSTALLING = "bandeja.actualizar_instalando"
 MSG_UPDATE_FAILED = "bandeja.actualizar_fallo"
 # Módulo de sensores (ADR-007): solo se avisa y se abre su página; no se instala desde aquí.
 MSG_MODULE_AVAILABLE = "bandeja.modulo_disponible"
+MSG_MODULE_DOWNLOADING = "bandeja.modulo_descargando"
+MSG_MODULE_READY = "bandeja.modulo_descargado"
+MSG_DOWNLOAD_FAILED = "bandeja.actualizar_fallo_descarga"
 MENU_MODULE_DOWNLOAD = "bandeja.menu_descargar_modulo"
 _UPDATE_FIRST_DELAY = 60.0  # s tras arrancar: que la pantalla se encienda primero
 _UPDATE_TICK = 3600.0  # s entre miradas al reloj
@@ -420,6 +423,16 @@ class EditorSettings:
         return dest.name
 
 
+@dataclass(frozen=True)
+class _ModuleFile:
+    """El instalador del módulo, ya comprobado. ``lock`` es el fichero abierto: mientras no
+    se cierre, nadie puede cambiarlo (``actualizar.hold``)."""
+
+    manifest: actualizar.ModuleManifest
+    path: Path
+    lock: BinaryIO
+
+
 class TrayApp:
     def __init__(
         self, config: AppConfig, *, open_editor: bool = False, store: bool | None = None
@@ -456,9 +469,11 @@ class TrayApp:
         self._update_busy = False
         self._update_notified: str | None = None
         self._update_wake = threading.Event()
-        # Módulo de sensores: la versión nueva firmada que se ofrece (solo un enlace), la
-        # última de la que se avisó, y cómo se lee la instalada (los tests la cambian).
+        # Módulo de sensores: la versión nueva firmada que se ofrece, su instalador ya
+        # descargado (solo se toca en el hilo del icono), la última de la que se avisó, y
+        # cómo se lee la instalada (los tests la cambian).
         self._module: actualizar.ModuleManifest | None = None
+        self._module_file: _ModuleFile | None = None
         self._module_notified: str | None = None
         self._module_version: Callable[[], str | None] = modulo.installed_version
         self._closing = False
@@ -1052,6 +1067,8 @@ class TrayApp:
         """En el hilo del icono: se ofrece (menú) y se avisa una sola vez por versión. Si lo
         pidió el usuario, el aviso ya va en la respuesta de ``check_updates``."""
         self._module = module
+        if self._module_file is not None and self._module_file.manifest != module:
+            self._drop_module_file()
         if module is not None and module.version != self._module_notified:
             self._module_notified = module.version
             if not manual:
@@ -1075,14 +1092,62 @@ class TrayApp:
         def forget() -> None:
             if self._module is offered:  # nadie ha puesto otra mientras tanto
                 self._module = None
+                self._drop_module_file()
                 self.icon.update_menu()
 
         self._post(self._safe(forget))
 
-    def _open_module_page(self) -> None:
-        """Abre en el navegador la release de la que salió ``modulo.json``. No se baja ni se
-        instala nada desde aquí: el instalador del módulo pide administrador (ADR-007)."""
-        webbrowser.open(actualizar.MODULE_PAGE_URL)
+    def _drop_module_file(self) -> None:
+        """Suelta el instalador del módulo. Lo borra ``clean_downloads`` al arrancar."""
+        held, self._module_file = self._module_file, None
+        if held is not None:
+            held.lock.close()
+
+    def _download_module(self) -> None:
+        """Descarga el instalador del módulo, lo comprueba contra ``modulo.json`` (firmado) y
+        abre su carpeta. **No lo lanza**: pide administrador, y eso lo decide el usuario
+        (ADR-007). Mientras tanto queda bloqueado para que nadie lo cambie."""
+        module = self._module
+        if module is None:
+            return
+        if self._module_file is not None and self._module_file.manifest == module:
+            self._show_module_file(self._module_file)  # ya está: no se baja otra vez
+            return
+        if not self._claim_update():  # ni a la vez que otra descarga o comprobación
+            self._notify(t(MSG_UPDATE_BUSY))
+            return
+        self._notify(t(MSG_MODULE_DOWNLOADING, version=module.version))
+
+        def run() -> None:
+            try:
+                path = actualizar.download(module)
+                held = _ModuleFile(module, path, actualizar.hold(path, module))
+            except Exception as exc:
+                # Un 404 aquí es que acaba de salir otra release: el texto de NotFoundError
+                # («no hay versiones») confundiría.
+                known = isinstance(exc, actualizar.UpdateError)
+                if known:
+                    log.warning("No se pudo descargar el módulo de sensores: %s", exc)
+                else:
+                    log.exception("Fallo al descargar el módulo de sensores")
+                lost = isinstance(exc, actualizar.NotFoundError)
+                text = str(exc) if known and not lost else t(MSG_DOWNLOAD_FAILED)
+                self._post(self._safe(lambda: self._notify(text)))
+            else:
+                self._post(self._safe(lambda: self._module_downloaded(held)))
+            finally:
+                self._release_update()
+
+        threading.Thread(target=run, name="modulo", daemon=True).start()
+
+    def _module_downloaded(self, held: _ModuleFile) -> None:
+        self._drop_module_file()
+        self._module_file = held
+        self._show_module_file(held)
+
+    def _show_module_file(self, held: _ModuleFile) -> None:
+        os.startfile(held.path.parent)  # noqa: S606 — la carpeta, nunca el instalador
+        self._notify(t(MSG_MODULE_READY, version=held.manifest.version))
 
     def _module_label(self) -> str:
         module = self._module
@@ -1121,7 +1186,7 @@ class TrayApp:
         except Exception:
             self._release_update()
             log.exception("Fallo al descargar la versión nueva")
-            raise actualizar.UpdateError(t("bandeja.actualizar_fallo_descarga")) from None
+            raise actualizar.UpdateError(t(MSG_DOWNLOAD_FAILED)) from None
 
         def launch() -> None:
             self._post(self._safe(lambda: self._launch_update(installer, manifest)))
@@ -1197,6 +1262,7 @@ class TrayApp:
     def quit(self) -> None:
         self._closing = True
         self._update_wake.set()
+        self._drop_module_file()
         self.editor.close()
         self.service.stop()
         self.icon.stop()
@@ -1362,8 +1428,9 @@ class TrayApp:
             ),
             Item(
                 lambda _item: self._module_label(),
-                self._safe(self._open_module_page),
+                self._safe(self._download_module),
                 visible=lambda _item: self._module is not None and self._can_update(),
+                enabled=lambda _item: not self._update_busy,
             ),
             Item(
                 t("bandeja.menu_buscar_actualizaciones"),

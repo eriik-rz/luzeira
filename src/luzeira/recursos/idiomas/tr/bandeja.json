@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "Yeni sürüm indirilemedi. Ayrıntılar günlükte.",
   "bandeja.actualizar_fallo_instalador": "Yeni sürümün yükleyicisi açılamadı.",
   "bandeja.modulo_disponible": "“Luzeira Sensörler” modülünün yeni bir sürümü var: {version}. Bu simgenin menüsünden indirebilirsin.",
+  "bandeja.modulo_descargando": "Luzeira Sensörler {version} indiriliyor…",
+  "bandeja.modulo_descargado": "Luzeira Sensörler {version} indirildi ve doğrulandı. Açılan klasörden çalıştır. Windows yönetici izni isteyecek.",
   "bandeja.pantalla_generica": "ekran",
   "bandeja.no_compatible": "{device}: {model} — henüz desteklenmiyor",
   "bandeja.brillo_no_valido": "Bu parlaklık seçilebilecekler arasında değil.",

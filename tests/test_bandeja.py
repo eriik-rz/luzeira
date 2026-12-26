@@ -1115,7 +1115,7 @@ def test_the_notice_points_to_the_editor():
     assert "editor" in t(bandeja.MSG_UPDATE_AVAILABLE, version="0.9.0")
 
 
-# --- módulo de sensores (ADR-007): solo se avisa y se abre su página ---------------------
+# --- módulo de sensores (ADR-007): se descarga, pero nunca se lanza ----------------------
 
 
 def a_module(version="0.2.0"):
@@ -1163,24 +1163,113 @@ def test_a_new_module_is_offered_in_the_menu_and_notified_once(
     assert app.notes[-1] == t(bandeja.MSG_MODULE_AVAILABLE, version="0.3.0") and len(app.notes) == 2
 
 
-def test_the_module_menu_opens_the_release_page_and_installs_nothing(
-    app, with_keys, with_module, monkeypatch
-):
-    monkeypatch.setattr(bandeja.actualizar, "check", lambda **kw: None)
-    opened = []
-    monkeypatch.setattr(bandeja.webbrowser, "open", opened.append)
-    for name in ("download", "launch"):
-        monkeypatch.setattr(bandeja.actualizar, name, lambda *a, n=name, **k: pytest.fail(n))
-    app.check_updates(manual=False)
-    app._drain()
-    [item] = [
-        i
-        for i in walk(app.icon.menu)
-        if i.visible and i.text == t(bandeja.MENU_MODULE_DOWNLOAD, version="0.2.0")
-    ]
+class ModuleDownload:
+    """La descarga del módulo sin red: apunta qué se baja, qué se abre y si está bloqueado."""
+
+    def __init__(self, folder):
+        self.path = folder / "LuzeiraSensores-0.2.0-setup.exe"
+        self.path.write_bytes(b"MZ")
+        self.downloads, self.opened, self.locks = [], [], []
+        self.error = None
+
+    def download(self, manifest):
+        self.downloads.append(manifest.version)
+        if self.error is not None:
+            raise self.error
+        return self.path
+
+    def hold(self, path, manifest):
+        self.locks.append(path.open("rb"))
+        return self.locks[-1]
+
+
+@pytest.fixture
+def module_download(app, with_keys, with_module, monkeypatch, tmp_path):
+    fake = ModuleDownload(tmp_path)
+    monkeypatch.setattr(bandeja.actualizar, "download", fake.download)
+    monkeypatch.setattr(bandeja.actualizar, "hold", fake.hold)
+    monkeypatch.setattr(bandeja.actualizar, "launch", lambda *a, **k: pytest.fail("launch"))
+    monkeypatch.setattr(bandeja.os, "startfile", fake.opened.append, raising=False)
+    app._module = a_module()
+    yield fake
+    for lock in fake.locks:
+        lock.close()
+
+
+def click_module(app):
+    """Pulsa «Descargar…» en el menú y espera a que acabe su hilo."""
+    label = t(bandeja.MENU_MODULE_DOWNLOAD, version="0.2.0")
+    [item] = [i for i in walk(app.icon.menu) if i.visible and i.text == label]
     item(app.icon)
-    assert opened == [bandeja.actualizar.MODULE_PAGE_URL]
-    assert opened[0] == "https://github.com/eriik-rz/luzeira/releases/latest"
+    for thread in threading.enumerate():
+        if thread.name == "modulo":
+            thread.join(5)
+            assert not thread.is_alive()
+    app._drain()
+
+
+def test_the_module_menu_downloads_and_opens_the_folder_but_never_runs_it(app, module_download):
+    click_module(app)
+    assert module_download.downloads == ["0.2.0"]
+    assert module_download.opened == [module_download.path.parent]  # la carpeta, no el .exe
+    assert app.notes == [
+        t(bandeja.MSG_MODULE_DOWNLOADING, version="0.2.0"),
+        t(bandeja.MSG_MODULE_READY, version="0.2.0"),
+    ]
+    assert not module_download.locks[0].closed and not app._update_busy
+    click_module(app)  # otra vez: la misma carpeta, sin bajarlo de nuevo
+    assert module_download.downloads == ["0.2.0"] and len(module_download.opened) == 2
+
+
+@pytest.mark.parametrize(
+    ("error", "text"),
+    [
+        (bandeja.actualizar.UpdateError("No coincide."), "No coincide."),
+        (bandeja.actualizar.NotFoundError("404"), None),
+        (OSError("disco lleno"), None),
+    ],
+    ids=["no-coincide", "404", "otro"],
+)
+def test_a_failed_module_download_says_so_and_can_be_retried(app, module_download, error, text):
+    module_download.error = error
+    click_module(app)
+    assert module_download.opened == [] and app._module_file is None
+    assert app.notes[-1] == (text or t(bandeja.MSG_DOWNLOAD_FAILED))
+    assert not app._update_busy
+    module_download.error = None
+    click_module(app)
+    assert module_download.opened == [module_download.path.parent]
+
+
+def test_the_module_is_not_downloaded_during_another_update(app, module_download):
+    assert app._claim_update()
+    label = t(bandeja.MENU_MODULE_DOWNLOAD, version="0.2.0")
+    [item] = [i for i in walk(app.icon.menu) if i.text == label]
+    assert not item.enabled
+    app._download_module()  # por si el menú ya estaba abierto
+    assert module_download.downloads == [] and app.notes == [t(bandeja.MSG_UPDATE_BUSY)]
+    assert app._update_busy  # el candado es del otro: no se suelta
+
+
+@pytest.mark.parametrize("how", ["quit", "installed", "newer", "gone"])
+def test_the_module_installer_is_let_go_when_it_is_no_longer_needed(
+    app, module_download, monkeypatch, how
+):
+    click_module(app)
+    [lock] = module_download.locks
+    app._module_checked(a_module(), manual=False)  # la misma oferta: sigue bloqueado
+    assert not lock.closed
+    if how == "quit":
+        monkeypatch.setattr(app.icon, "stop", lambda: None)
+        monkeypatch.setattr(app.service, "stop", lambda: None)
+        app.quit()
+    elif how == "installed":
+        app._module_version = lambda: "0.2.0"
+        app._forget_installed_module()
+        app._drain()
+    else:
+        app._module_checked(a_module("0.3.0") if how == "newer" else None, manual=False)
+    assert lock.closed and app._module_file is None
 
 
 def test_a_manual_check_says_it_in_its_answer_not_in_a_second_notice(

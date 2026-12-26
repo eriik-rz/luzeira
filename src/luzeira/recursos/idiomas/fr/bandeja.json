@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "Je n’ai pas pu télécharger la nouvelle version. Les détails sont dans le journal.",
   "bandeja.actualizar_fallo_instalador": "Je n’ai pas pu ouvrir le programme d’installation de la nouvelle version.",
   "bandeja.modulo_disponible": "Une nouvelle version du module « Luzeira Capteurs » est disponible : la {version}. Téléchargez-la depuis le menu de cette icône (« Télécharger Luzeira Capteurs »).",
+  "bandeja.modulo_descargando": "Téléchargement de Luzeira Capteurs {version}…",
+  "bandeja.modulo_descargado": "Luzeira Capteurs {version} : téléchargé et vérifié. Ouvrez-le depuis le dossier qui vient de s’ouvrir. Windows demandera l’autorisation d’administrateur.",
   "bandeja.pantalla_generica": "écran",
   "bandeja.no_compatible": "{device} : {model} — pas encore compatible",
   "bandeja.brillo_no_valido": "Cette luminosité ne fait pas partie des choix possibles.",

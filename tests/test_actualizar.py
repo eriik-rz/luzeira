@@ -557,9 +557,56 @@ def test_module_urls_are_fixed_and_separate_from_the_app():
     base = "https://github.com/eriik-rz/luzeira/releases/latest"
     assert base + "/download/modulo.json" == actualizar.MODULE_MANIFEST_URL
     assert base + "/download/modulo.json.sig" == actualizar.MODULE_SIGNATURE_URL
-    assert base == actualizar.MODULE_PAGE_URL
-    for url in (actualizar.MODULE_MANIFEST_URL, actualizar.MODULE_PAGE_URL):
+    installer = module_manifest("0.2.0").installer_url
+    assert installer == base + "/download/LuzeiraSensores-0.2.0-setup.exe"
+    for url in (actualizar.MODULE_MANIFEST_URL, installer):
         actualizar._check_url(url)  # dentro de la lista de GitHub
+
+
+def test_the_module_installer_is_downloaded_with_the_same_checks(tmp_path):
+    m = module_manifest()
+    good = FakeHttp({m.installer_url: MODULE_INSTALLER})
+    path = actualizar.download(m, http=good, folder=tmp_path / "a", elevated=not_elevated)
+    assert path.name == m.file and path.read_bytes() == MODULE_INSTALLER
+    assert [p.name for p in path.parent.iterdir()] == [m.file]  # la carpeta solo lo tiene a él
+    for served in (MODULE_INSTALLER[:-1] + b"X", MODULE_INSTALLER[:-1]):
+        bad = FakeHttp({m.installer_url: served})
+        with pytest.raises(UpdateError):
+            actualizar.download(m, http=bad, folder=tmp_path / "b", elevated=not_elevated)
+        assert list((tmp_path / "b").iterdir()) == []
+    with pytest.raises(UpdateError, match="administrador"):
+        actualizar.download(m, http=good, folder=tmp_path / "c", elevated=lambda: True)
+    assert not (tmp_path / "c").exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="el bloqueo es de Windows")
+def test_a_held_installer_cannot_be_changed_but_can_be_run(tmp_path):
+    data = (Path(os.environ["SYSTEMROOT"]) / "System32" / "cmd.exe").read_bytes()
+    m = module_manifest(data=data)
+    exe = tmp_path / "carpeta" / m.file
+    exe.parent.mkdir()
+    exe.write_bytes(data)
+    with actualizar.hold(exe, m):
+        for change in (
+            lambda: exe.write_bytes(b"otro"),
+            exe.unlink,
+            lambda: exe.rename(tmp_path / "otro.exe"),
+            lambda: exe.parent.rename(tmp_path / "otra"),  # ni cambiando la carpeta entera
+        ):
+            with pytest.raises(PermissionError):
+                change()
+        done = subprocess.run([str(exe), "/d", "/c", "exit 7"], check=False)
+        assert done.returncode == 7
+    exe.unlink()  # suelto: ya se puede
+
+
+def test_hold_refuses_and_lets_go_of_a_changed_installer(tmp_path):
+    m = module_manifest()
+    exe = tmp_path / m.file
+    exe.write_bytes(MODULE_INSTALLER[:-1] + b"X")
+    with pytest.raises(UpdateError):
+        actualizar.hold(exe, m)
+    exe.unlink()  # no se ha quedado abierto
 
 
 def test_check_module_finds_a_new_module(key):

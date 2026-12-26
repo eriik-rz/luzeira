@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "Nie udało się pobrać nowej wersji. Szczegóły są w dzienniku.",
   "bandeja.actualizar_fallo_instalador": "Nie udało się otworzyć instalatora nowej wersji.",
   "bandeja.modulo_disponible": "Jest nowa wersja modułu „Luzeira Czujniki”: {version}. Pobierz ją z menu tej ikony („Pobierz Luzeira Czujniki”).",
+  "bandeja.modulo_descargando": "Pobieranie Luzeira Czujniki {version}…",
+  "bandeja.modulo_descargado": "Luzeira Czujniki {version}: pobrano i sprawdzono. Otwórz instalator w folderze, który się właśnie otworzył. Windows poprosi o uprawnienia administratora.",
   "bandeja.pantalla_generica": "ekran",
   "bandeja.no_compatible": "{device}: {model} — jeszcze nieobsługiwany",
   "bandeja.brillo_no_valido": "Tej jasności nie można wybrać.",

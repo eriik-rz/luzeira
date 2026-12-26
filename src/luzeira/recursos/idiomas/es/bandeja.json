@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "No he podido descargar la versión nueva. Los detalles están en el registro.",
   "bandeja.actualizar_fallo_instalador": "No he podido abrir el instalador de la versión nueva.",
   "bandeja.modulo_disponible": "Hay una versión nueva del módulo «Luzeira Sensores»: la {version}. Descárgala desde el menú de este icono («Descargar Luzeira Sensores»).",
+  "bandeja.modulo_descargando": "Descargando Luzeira Sensores {version}…",
+  "bandeja.modulo_descargado": "Luzeira Sensores {version}: descargado y comprobado. Ábrelo desde la carpeta que se ha abierto. Windows te pedirá permiso de administrador.",
   "bandeja.pantalla_generica": "pantalla",
   "bandeja.no_compatible": "{device}: {model} — todavía no compatible",
   "bandeja.brillo_no_valido": "Ese brillo no está entre los que se pueden elegir.",

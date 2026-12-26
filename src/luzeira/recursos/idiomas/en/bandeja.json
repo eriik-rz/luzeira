@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "I couldn't download the new version. The details are in the log.",
   "bandeja.actualizar_fallo_instalador": "I couldn't open the installer for the new version.",
   "bandeja.modulo_disponible": "There's a new version of the “Luzeira Sensors” module: {version}. Download it from this icon's menu (“Download Luzeira Sensors”).",
+  "bandeja.modulo_descargando": "Downloading Luzeira Sensors {version}…",
+  "bandeja.modulo_descargado": "Luzeira Sensors {version}: downloaded and verified. Open it from the folder that just opened. Windows will ask for administrator permission.",
   "bandeja.pantalla_generica": "display",
   "bandeja.no_compatible": "{device}: {model} — not supported yet",
   "bandeja.brillo_no_valido": "That brightness isn't one of the levels you can choose.",

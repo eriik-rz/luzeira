@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "Не удалось скачать новую версию. Подробности — в журнале.",
   "bandeja.actualizar_fallo_instalador": "Не удалось открыть установщик новой версии.",
   "bandeja.modulo_disponible": "Вышла новая версия модуля «Luzeira Датчики»: {version}. Скачайте её из меню этого значка («Скачать Luzeira Датчики»).",
+  "bandeja.modulo_descargando": "Скачивается Luzeira Датчики {version}…",
+  "bandeja.modulo_descargado": "Luzeira Датчики {version}: скачано и проверено. Откройте установщик в открывшейся папке. Windows запросит права администратора.",
   "bandeja.pantalla_generica": "экран",
   "bandeja.no_compatible": "{device}: {model} — пока не поддерживается",
   "bandeja.brillo_no_valido": "Такой яркости нет среди доступных.",

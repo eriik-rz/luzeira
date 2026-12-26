@@ -30,8 +30,9 @@ El **módulo opcional de sensores** (ADR-007) tiene su propio manifiesto firmado
 ``modulo.json`` (:class:`ModuleManifest`, :func:`check_module`), en la misma release y con
 la misma clave. Va aparte y no como un campo más de ``manifest.json``: ``Manifest`` no
 admite campos de más (``extra="forbid"``) y las versiones ya instaladas rechazarían el
-manifiesto entero. Del módulo solo se **avisa**: su instalador pide administrador y lo
-lanza el usuario desde la página de la release (:data:`MODULE_PAGE_URL`).
+manifiesto entero. El instalador del módulo se descarga y se comprueba igual que el de la
+app, pero Luzeira **nunca lo lanza**: pide administrador, así que lo abre el usuario. Hasta
+entonces se deja bloqueado (:func:`hold`) para que nadie lo cambie después de comprobarlo.
 """
 
 from __future__ import annotations
@@ -68,10 +69,6 @@ MANIFEST_URL = f"{RELEASES}/latest/download/manifest.json"
 SIGNATURE_URL = f"{RELEASES}/latest/download/manifest.json.sig"
 MODULE_MANIFEST_URL = f"{RELEASES}/latest/download/modulo.json"
 MODULE_SIGNATURE_URL = f"{RELEASES}/latest/download/modulo.json.sig"
-#: Lo que se abre en el navegador para bajar el módulo. Es la última release y no la de
-#: una versión concreta: ``modulo.json`` no dice en qué release de la app va (la etiqueta
-#: es la de la app, no la del módulo), y es la misma de la que se acaba de leer.
-MODULE_PAGE_URL = f"{RELEASES}/latest"
 #: GitHub sirve los ficheros de una release redirigiendo a su almacén. Ningún otro host
 #: vale, ni siquiera en una redirección.
 ALLOWED_HOSTS = frozenset(
@@ -182,6 +179,13 @@ class ModuleManifest(BaseModel):
     @property
     def parsed_version(self) -> Version:
         return parse_version(self.version)
+
+    @property
+    def installer_url(self) -> str:
+        """En la última release, de donde se leyó ``modulo.json``: este no dice en cuál va
+        (la etiqueta es la de la app). Si entre medias sale otra, da 404 o no casa el
+        SHA-256: nunca se da por bueno otro fichero."""
+        return f"{RELEASES}/latest/download/{self.file}"
 
 
 def module_manifest_bytes(manifest: ModuleManifest) -> bytes:
@@ -375,9 +379,10 @@ def check_module(
     última o la release no trae ``modulo.json`` (404: no es un error). ``installed`` es
     la que publica el propio módulo (``modulo.installed_version``).
 
-    Sin «la más alta vista» (``max_seen``): de aquí no sale ninguna descarga, así que lo
-    peor que puede hacer quien sirva un ``modulo.json`` viejo y bien firmado es que no se
-    avise. El tope de salto (:data:`MAX_MAJOR_JUMP`) sí se aplica (está en ``is_newer``)."""
+    Sin «la más alta vista» (``max_seen``): nunca se ofrece una más vieja que la instalada,
+    así que lo peor que puede hacer quien sirva un ``modulo.json`` viejo y bien firmado es
+    que no se avise de la última. El tope de salto (:data:`MAX_MAJOR_JUMP`) sí se aplica
+    (está en ``is_newer``)."""
     keys = tuple(PUBLIC_KEYS if keys is None else keys)
     if not keys:
         raise UpdateError(t("sistema.actualizar_no_puede"))
@@ -476,7 +481,7 @@ def _open_locked(path: Path) -> BinaryIO:
     return os.fdopen(fd, "rb")  # cerrarlo cierra también el handle
 
 
-def _check_open(f: BinaryIO, manifest: Manifest) -> None:
+def _check_open(f: BinaryIO, manifest: Manifest | ModuleManifest) -> None:
     """Tamaño y SHA-256 de lo que hay detrás de ESTE fichero abierto (no de su ruta)."""
     if os.fstat(f.fileno()).st_size != manifest.size:
         raise UpdateError(t("sistema.actualizar_instalador_distinto"))
@@ -487,13 +492,27 @@ def _check_open(f: BinaryIO, manifest: Manifest) -> None:
         raise UpdateError(t("sistema.actualizar_instalador_distinto"))
 
 
-def verify_installer(path: Path, manifest: Manifest) -> None:
+def verify_installer(path: Path, manifest: Manifest | ModuleManifest) -> None:
     with _open_locked(path) as f:
         _check_open(f, manifest)
 
 
+def hold(path: Path, manifest: Manifest | ModuleManifest) -> BinaryIO:
+    """Comprueba el instalador y lo devuelve **abierto y bloqueado**: hasta que quien llama
+    lo cierre (o termine Luzeira) nadie puede cambiarlo, borrarlo ni renombrarlo, pero sí
+    ejecutarlo. Es para el del módulo, que abre el usuario cuando quiere: sin esto, otro
+    programa podría cambiarlo entre la comprobación y el «sí» de administrador."""
+    f = _open_locked(path)
+    try:
+        _check_open(f, manifest)
+    except BaseException:
+        f.close()
+        raise
+    return f
+
+
 def download(
-    manifest: Manifest,
+    manifest: Manifest | ModuleManifest,
     *,
     http: Http | None = None,
     folder: Path | None = None,

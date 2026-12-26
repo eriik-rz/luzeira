@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "Impossibile scaricare la nuova versione. I dettagli sono nel registro.",
   "bandeja.actualizar_fallo_instalador": "Impossibile aprire il programma di installazione della nuova versione.",
   "bandeja.modulo_disponible": "C'è una nuova versione del modulo «Luzeira Sensori»: la {version}. Scaricala dal menu di questa icona («Scarica Luzeira Sensori»).",
+  "bandeja.modulo_descargando": "Download di Luzeira Sensori {version}…",
+  "bandeja.modulo_descargado": "Luzeira Sensori {version}: scaricato e verificato. Aprilo dalla cartella che si è appena aperta. Windows chiederà l'autorizzazione di amministratore.",
   "bandeja.pantalla_generica": "schermo",
   "bandeja.no_compatible": "{device}: {model} — non ancora supportato",
   "bandeja.brillo_no_valido": "Questa luminosità non è tra quelle disponibili.",

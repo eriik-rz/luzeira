@@ -57,7 +57,7 @@ Si alguien distribuye Luzeira desde otro sitio, no podemos garantizar que no est
 
 - La app **no lleva claves ni tokens** dentro.
 - **Sin telemetría** y sin anuncios.
-- La app normal corre **sin permisos de administrador**. El módulo opcional de sensores de CPU (futuro) será un componente separado y mínimo.
+- La app normal corre **sin permisos de administrador**. El módulo opcional de sensores de CPU (Luzeira Sensores) es un componente separado y mínimo, con su propio instalador.
 - Los temas son **datos** (JSON e imágenes), nunca código ejecutable.
 - La app **solo se conecta a internet si le dejas**, para avisarte de versiones nuevas. Lo pregunta una vez y se cambia en «Ajustes» o en el menú del icono. Sin ese «sí», no se conecta a nada.
 
@@ -70,4 +70,5 @@ Si alguien distribuye Luzeira desde otro sitio, no podemos garantizar que no est
 - Nunca se ofrece una versión más vieja que la instalada ni que la más nueva que ya se haya visto, ni una que salte más de una versión principal de golpe (de la 0.x a la 1.x sí; a la 2.0 no).
 - Si Luzeira se está ejecutando como administrador, no descarga ni abre ningún instalador.
 - **Nunca se instala nada sin que pulses «Actualizar».** Entonces descarga el instalador de esa misma versión, comprueba su tamaño y su SHA-256 contra el manifiesto firmado (y otra vez justo antes de abrirlo), cierra Luzeira, instala encima conservando tus temas y tu configuración, y la vuelve a abrir.
+- **El módulo opcional de sensores** tiene su propio manifiesto firmado (`modulo.json`). Si ya lo tienes instalado y sale otra versión, Luzeira descarga su instalador cuando lo pides en el menú, lo comprueba igual y abre su carpeta. **Nunca lo ejecuta**: pide permiso de administrador y lo abres tú. Mientras Luzeira siga abierta, lo mantiene bloqueado para que ningún programa lo cambie; si la cierras antes de instalarlo, queda como cualquier otra descarga. Windows dirá «editor desconocido», porque el instalador no tiene firma de código, y puede que no salga el aviso de SmartScreen.
 - Si prefieres hacerlo a mano, sigue valiendo: descarga el instalador de Releases y ejecútalo encima.

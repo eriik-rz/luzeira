@@ -48,7 +48,7 @@ Windows no deja leer la temperatura de la CPU sin permisos de administrador, y L
 2. Descarga `LuzeiraSensores-<versión>-setup.exe` desde [Releases](https://github.com/eriik-rz/luzeira/releases/latest) y ábrelo. Pide permiso de administrador una vez.
 3. En el editor, añade el sensor «Temperatura de CPU» a tu tema. También están el consumo y la tensión de la CPU.
 
-El módulo es un servicio de Windows que solo lee los sensores de la CPU y deja los valores en un fichero que Luzeira lee sin permisos. No tiene red ni acepta órdenes. Sin él, Luzeira funciona igual y esos sensores muestran «—». Está probado en un Ryzen 7 5700X3D. En Intel y en otros AMD, está en pruebas.
+El módulo es un servicio de Windows que solo lee los sensores de la CPU y deja los valores en un fichero que Luzeira lee sin permisos. No tiene red ni acepta órdenes. Sin él, Luzeira funciona igual y esos sensores muestran «—». Cuando sale una versión nueva, Luzeira la descarga y comprueba su firma si se lo pides en el menú del icono, y la abres tú. Está probado en un Ryzen 7 5700X3D. En Intel y en otros AMD, está en pruebas.
 
 ## Pantallas soportadas
 

@@ -27,6 +27,8 @@
   "bandeja.actualizar_fallo_descarga": "无法下载新版本。详细信息见日志。",
   "bandeja.actualizar_fallo_instalador": "无法打开新版本的安装程序。",
   "bandeja.modulo_disponible": "“Luzeira 传感器”模块有新版本：{version}。请在此图标菜单中选择“下载 Luzeira 传感器”。",
+  "bandeja.modulo_descargando": "正在下载 Luzeira 传感器 {version}……",
+  "bandeja.modulo_descargado": "Luzeira 传感器 {version} 已下载并通过验证。请在刚打开的文件夹中运行它。Windows 会请求管理员权限。",
   "bandeja.pantalla_generica": "副屏",
   "bandeja.no_compatible": "{device}：{model} — 暂不支持",
   "bandeja.brillo_no_valido": "这个亮度不在可选范围内。",
