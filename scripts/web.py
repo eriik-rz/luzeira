@@ -12,6 +12,7 @@ Qué hace:
 5. Pone a la demo su política de seguridad (``DEMO_CSP``) en un ``<meta>``: GitHub
    Pages no deja poner cabeceras. Solo aquí: en ``editor/index.html`` rompería
    ``npm run dev`` (Vite mete scripts propios), y en la app la pone el servidor local.
+6. Le pone título, descripción y ``canonical`` para los buscadores (``add_demo_seo``).
 
 Uso: ``uv run python scripts/web.py`` (necesita ``npm ci`` hecho en ``editor/``).
 Para verla: ``uv run python -m http.server -d _site 8000 --bind 127.0.0.1``.
@@ -43,6 +44,18 @@ DEMO_CSP = (
 )
 _CHARSET = '<meta charset="UTF-8" />'
 
+# Lo que enseñan los buscadores de la demo. Sin esto sale con el título de la ventana de
+# la app, que no dice qué es. El canonical junta ``demo/`` y ``demo/?lang=en``, que son
+# la misma página. No lleva ``noindex``: Google lo desaconseja para elegir entre páginas
+# propias (developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
+DEMO_URL = "https://eriik-rz.github.io/luzeira/demo/"
+DEMO_TITLE = "Prueba el editor de temas para pantallas USB (demo) | Luzeira"
+DEMO_DESCRIPTION = (
+    "Prueba en el navegador, sin instalar nada, el editor de Luzeira: la app libre y "
+    "gratuita para crear temas en pantallas USB tipo Turing Smart Screen."
+)
+_APP_TITLE = "<title>Luzeira · Editor de temas</title>"
+
 
 def add_demo_csp(index: Path) -> None:
     """Mete la CSP justo después del ``charset`` del ``index.html`` de la demo: antes de
@@ -52,6 +65,20 @@ def add_demo_csp(index: Path) -> None:
         raise SystemExit(f"{index}: no encuentro {_CHARSET} (¿ha cambiado editor/index.html?)")
     meta = f'<meta http-equiv="Content-Security-Policy" content="{DEMO_CSP}" />'
     index.write_bytes(html.replace(_CHARSET, f"{_CHARSET}\n    {meta}").encode("utf-8"))
+
+
+def add_demo_seo(index: Path) -> None:
+    """Cambia el título de la demo y le añade descripción y ``canonical``. Solo aquí: en
+    la app, ``editor/index.html`` conserva el título de la ventana."""
+    html = index.read_bytes().decode("utf-8")
+    if html.count(_APP_TITLE) != 1:
+        raise SystemExit(f"{index}: no encuentro {_APP_TITLE} (¿ha cambiado editor/index.html?)")
+    head = (
+        f"<title>{DEMO_TITLE}</title>\n"
+        f'    <meta name="description" content="{DEMO_DESCRIPTION}" />\n'
+        f'    <link rel="canonical" href="{DEMO_URL}" />'
+    )
+    index.write_bytes(html.replace(_APP_TITLE, head).encode("utf-8"))
 
 
 def main() -> int:
@@ -74,6 +101,7 @@ def main() -> int:
         check=True,
     )
     add_demo_csp(SITE / "demo" / "index.html")
+    add_demo_seo(SITE / "demo" / "index.html")
     themes_src = ROOT / "src" / "luzeira" / "recursos" / "temas"
     themes_dst = SITE / "demo" / "temas"
     shutil.copytree(themes_src, themes_dst)

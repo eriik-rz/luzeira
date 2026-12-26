@@ -153,13 +153,13 @@ def test_each_page_is_its_own_canonical(rel):
 
 
 def test_sitemap_lists_every_page_and_nothing_else():
-    """``web/sitemap.xml`` (se envía en Search Console): las páginas de ``PAGES``, con
-    su URL pública. Sin robots.txt: en ``/luzeira/`` Google no lo lee (va en la raíz
+    """``web/sitemap.xml`` (se envía en Search Console): las páginas de ``PAGES`` y
+    la demo, con su URL pública. Sin robots.txt: en ``/luzeira/`` Google no lo lee (va en la raíz
     del dominio, que es otro repo)."""
     tree = ElementTree.parse(WEB / "sitemap.xml")  # noqa: S314 — fichero del repo
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = sorted(loc.text for loc in tree.getroot().findall("s:url/s:loc", ns))
-    assert locs == sorted(public_url(rel) for rel in PAGES)
+    assert locs == sorted([*(public_url(rel) for rel in PAGES), _web_script().DEMO_URL])
 
 
 def _software_app(rel: str) -> dict:
@@ -303,6 +303,30 @@ def test_web_build_fails_if_the_editor_page_changes_shape(tmp_path):
     index.write_text("<!doctype html><meta charset=utf-8><script src=x.js></script>")
     with pytest.raises(SystemExit):
         web.add_demo_csp(index)
+
+
+def test_web_build_presents_the_demo_to_search_engines(tmp_path):
+    """Título y descripción propios (no los de otra página) y un ``canonical`` que junta
+    ``demo/`` y ``demo/?lang=en``. Y nada de ``noindex``: queremos que salga."""
+    web = _web_script()
+    index = tmp_path / "index.html"
+    index.write_bytes((REPO / "editor" / "index.html").read_bytes())
+    web.add_demo_seo(index)
+    html = index.read_text(encoding="utf-8")
+    assert html.count("<title>") == 1 and f"<title>{web.DEMO_TITLE}</title>" in html
+    assert html.count(f'<meta name="description" content="{web.DEMO_DESCRIPTION}" />') == 1
+    assert html.count(f'<link rel="canonical" href="{BASE}demo/" />') == 1
+    assert "noindex" not in html
+    for rel in PAGES:
+        other = (WEB / rel).read_text(encoding="utf-8")
+        assert web.DEMO_TITLE not in other and web.DEMO_DESCRIPTION not in other
+
+
+def test_web_build_fails_if_the_editor_title_changes(tmp_path):
+    index = tmp_path / "index.html"
+    index.write_text("<!doctype html><title>Otro</title>", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        _web_script().add_demo_seo(index)
 
 
 def test_editor_index_has_no_csp_meta():
