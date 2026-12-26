@@ -9,6 +9,15 @@ import react from '@vitejs/plugin-react'
 //   y abrir http://127.0.0.1:5173/#token=<token>
 // Vite reenvía /api al servidor (sin CORS: para el navegador es el mismo origen).
 // Sin servidor: http://127.0.0.1:5173/?simulado
+// La demo de la web (`--mode demo`, scripts/web.py) sale en un solo .js y un solo .css con
+// nombre fijo: GitHub Pages borra los ficheros anteriores al publicar, y con un hash en el
+// nombre la página que el navegador guarda 10 minutos pedía uno que ya no existe (en blanco).
+const DEMO_OUTPUT = {
+  codeSplitting: false,
+  entryFileNames: 'assets/[name].js',
+  assetFileNames: 'assets/[name][extname]',
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'LUZEIRA_')
   const target = env.LUZEIRA_API
@@ -25,6 +34,7 @@ export default defineConfig(({ mode }) => {
       outDir: '../src/luzeira/editor/web',
       emptyOutDir: true,
       sourcemap: false,
+      rolldownOptions: mode === 'demo' ? { output: DEMO_OUTPUT } : undefined,
     },
   }
 })

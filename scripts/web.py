@@ -12,7 +12,9 @@ Qué hace:
 5. Pone a la demo su política de seguridad (``DEMO_CSP``) en un ``<meta>``: GitHub
    Pages no deja poner cabeceras. Solo aquí: en ``editor/index.html`` rompería
    ``npm run dev`` (Vite mete scripts propios), y en la app la pone el servidor local.
-6. Le pone título, descripción y ``canonical`` para los buscadores (``add_demo_seo``).
+6. Deja sus ficheros con nombre fijo y la versión en la dirección (``pin_demo_assets``):
+   así una página guardada de antes nunca pide un fichero borrado.
+7. Le pone título, descripción y ``canonical`` para los buscadores (``add_demo_seo``).
 
 Uso: ``uv run python scripts/web.py`` (necesita ``npm ci`` hecho en ``editor/``).
 Para verla: ``uv run python -m http.server -d _site 8000 --bind 127.0.0.1``.
@@ -20,8 +22,10 @@ Para verla: ``uv run python -m http.server -d _site 8000 --bind 127.0.0.1``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -54,6 +58,8 @@ DEMO_DESCRIPTION = (
     "Prueba en el navegador, sin instalar nada, el editor de Luzeira: la app libre y "
     "gratuita para crear temas en pantallas USB tipo Turing Smart Screen."
 )
+# Los únicos ficheros del editor compilado para la demo (``DEMO_OUTPUT``, vite.config.ts).
+DEMO_ASSETS = {"index.js", "index.css"}
 _APP_TITLE = "<title>Luzeira · Editor de temas</title>"
 
 
@@ -81,6 +87,27 @@ def add_demo_seo(index: Path) -> None:
     index.write_bytes(html.replace(_APP_TITLE, head).encode("utf-8"))
 
 
+def pin_demo_assets(demo: Path) -> None:
+    """Añade ``?v=<huella>`` a los ficheros de la demo, que se llaman siempre igual.
+
+    GitHub Pages deja guardar cada página 10 minutos y al publicar borra lo anterior. Con
+    el nombre fijo, una página vieja carga el fichero nuevo en vez de un 404 (que dejaba el
+    editor en blanco), y con la huella una página nueva no usa el fichero viejo guardado."""
+    found = {p.name for p in (demo / "assets").iterdir()}
+    if found != DEMO_ASSETS:
+        raise SystemExit(f"{demo}: esperaba {sorted(DEMO_ASSETS)} en assets/ y hay {sorted(found)}")
+
+    def add_version(match: re.Match[str]) -> str:
+        digest = hashlib.sha256((demo / "assets" / match[1]).read_bytes()).hexdigest()
+        return f'"./assets/{match[1]}?v={digest[:12]}"'
+
+    index = demo / "index.html"
+    html, count = re.subn(r'"\./assets/([^"?]+)"', add_version, index.read_bytes().decode("utf-8"))
+    if count != len(DEMO_ASSETS):
+        raise SystemExit(f"{index}: esperaba {len(DEMO_ASSETS)} ficheros de assets/ y hay {count}")
+    index.write_bytes(html.encode("utf-8"))
+
+
 def main() -> int:
     if SITE.exists():
         shutil.rmtree(SITE)
@@ -95,11 +122,12 @@ def main() -> int:
         return 1
     env = {**os.environ, "VITE_SIMULADO": "1"}
     subprocess.run(  # noqa: S603 — npx del PATH, argumentos fijos
-        [npx, "vite", "build", "--outDir", str(SITE / "demo"), "--emptyOutDir"],
+        [npx, "vite", "build", "--mode", "demo", "--outDir", str(SITE / "demo"), "--emptyOutDir"],
         cwd=ROOT / "editor",
         env=env,
         check=True,
     )
+    pin_demo_assets(SITE / "demo")
     add_demo_csp(SITE / "demo" / "index.html")
     add_demo_seo(SITE / "demo" / "index.html")
     themes_src = ROOT / "src" / "luzeira" / "recursos" / "temas"

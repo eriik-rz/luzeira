@@ -8,6 +8,7 @@ que la política de privacidad en inglés tenga las mismas piezas que la españo
 
 import importlib.util
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -303,6 +304,33 @@ def test_web_build_fails_if_the_editor_page_changes_shape(tmp_path):
     index.write_text("<!doctype html><meta charset=utf-8><script src=x.js></script>")
     with pytest.raises(SystemExit):
         web.add_demo_csp(index)
+
+
+def _built_demo(tmp_path, *names):
+    (tmp_path / "assets").mkdir()
+    for name in names:
+        (tmp_path / "assets" / name).write_text(name, encoding="utf-8")
+    refs = "".join(f'<x src="./assets/{n}">' for n in names)
+    (tmp_path / "index.html").write_text(refs, encoding="utf-8")
+    return tmp_path
+
+
+def test_demo_files_keep_their_name_between_releases(tmp_path):
+    """Una página guardada de antes de publicar no puede pedir un fichero borrado (dejaba
+    el editor en blanco): el nombre no cambia; lo que cambia con el contenido es ``?v=``."""
+    web = _web_script()
+    demo = _built_demo(tmp_path, "index.js", "index.css")
+    web.pin_demo_assets(demo)
+    html = (demo / "index.html").read_text(encoding="utf-8")
+    versions = dict(re.findall(r'"\./assets/([^"?]+)\?v=([0-9a-f]{12})"', html))
+    assert set(versions) == {"index.js", "index.css"}
+    assert versions["index.js"] != versions["index.css"]
+
+
+def test_web_build_fails_if_a_demo_file_gets_a_hash_in_its_name(tmp_path):
+    demo = _built_demo(tmp_path, "index-BO99-Zwc.js", "index.css")
+    with pytest.raises(SystemExit):
+        _web_script().pin_demo_assets(demo)
 
 
 def test_web_build_presents_the_demo_to_search_engines(tmp_path):
