@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -644,6 +645,18 @@ def test_module_runtime_matches_the_project():
     project = ROOT / "modulo-sensores" / "src" / "LuzeiraSensores" / "LuzeiraSensores.csproj"
     props = project.read_text(encoding="utf-8")
     assert f"<RuntimeFrameworkVersion>{emp.MODULE_RUNTIME}</RuntimeFrameworkVersion>" in props
+
+
+def test_the_module_installer_gives_every_file_the_same_date():
+    """Sin fecha fija, la hora de la build cambia el instalador en cada build (C-68)."""
+    iss = (ROOT / "instalador" / "luzeira-sensores.iss").read_text(encoding="utf-8")
+    day = time.strftime("%Y-%m-%d", time.gmtime(emp.DEFAULT_EPOCH))
+    assert f"\nTouchDate={day}\nTouchTime=00:00\n" in iss
+    assert "\nTimeStampsInUTC=yes\n" in iss
+    files = iss.split("\n[Files]\n")[1].split("\n[")[0]
+    sources = [line for line in files.splitlines() if line.startswith("Source:")]
+    assert sources
+    assert all(" touch" in line.split("Flags:")[1] for line in sources)
 
 
 def test_release_builds_tests_and_attests_the_module():

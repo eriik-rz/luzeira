@@ -87,7 +87,12 @@ UninstallDisplayName=Luzeira Sensores
 WizardStyle=modern
 Compression=lzma2/ultra64
 SolidCompression=yes
+; Fecha fija para todos los ficheros («touch» en [Files]), la misma que DEFAULT_EPOCH de
+; empaquetar.py: sin ella, la hora de la build entra en el instalador y cada build sale
+; distinta aunque el contenido sea idéntico (C-68).
 TimeStampsInUTC=yes
+TouchDate=2026-01-01
+TouchTime=00:00
 ShowLanguageDialog=auto
 LanguageDetectionMethod=uilanguage
 
@@ -249,10 +254,10 @@ Type: files; Name: "{app}\{#ServiceExe}"
 ; Sin las piezas de depuración y volcados de .NET ni QUIC: el servicio no las usa (el
 ; runtime arranca sin ellas: probado con la herramienta escribir-muestra publicada igual)
 ; y cada DLL de más en un proceso SYSTEM es superficie.
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,createdump.exe,mscordbi.dll,mscordaccore*.dll,Microsoft.DiaSymReader.Native.amd64.dll,msquic.dll"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
-Source: "..\modulo-sensores\TERCEROS.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\modulo-sensores\licencias\*.txt"; DestDir: "{app}\licencias"; Flags: ignoreversion
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,createdump.exe,mscordbi.dll,mscordaccore*.dll,Microsoft.DiaSymReader.Native.amd64.dll,msquic.dll"; Flags: ignoreversion touch recursesubdirs createallsubdirs
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion touch
+Source: "..\modulo-sensores\TERCEROS.txt"; DestDir: "{app}"; Flags: ignoreversion touch
+Source: "..\modulo-sensores\licencias\*.txt"; DestDir: "{app}\licencias"; Flags: ignoreversion touch
 
 [Registry]
 ; Origen del Visor de eventos (los logs del servicio van solo ahí). El fichero de
