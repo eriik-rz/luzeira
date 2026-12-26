@@ -1,5 +1,6 @@
 """Bandeja: lo que se puede probar sin abrir el icono ni la pantalla."""
 
+import threading
 from types import SimpleNamespace
 
 import pystray
@@ -1237,6 +1238,37 @@ def test_without_the_module_installed_nothing_is_asked(app, with_keys, with_modu
     assert app.check_updates(manual=True) == t(bandeja.MSG_UP_TO_DATE, version=bandeja.__version__)
     app._drain()
     assert with_module["asked"] == [] and app._module is None
+
+
+@pytest.mark.parametrize(
+    ("installed", "stays"),
+    [("0.1.0", True), (None, True), ("0.2.0", False), ("0.3.0", False)],
+)
+def test_the_module_entry_goes_away_once_that_version_is_installed(
+    app, with_keys, with_module, installed, stays
+):
+    app._module = a_module()
+    app._module_version = lambda: installed
+    app._forget_installed_module()
+    app._drain()
+    assert (app._module is not None) is stays
+    assert (t(bandeja.MENU_MODULE_DOWNLOAD, version="0.2.0") in menu_texts(app)) is stays
+    assert with_module["asked"] == []  # sin red
+
+
+def test_the_updates_loop_forgets_an_installed_module_between_checks(app, with_keys, monkeypatch):
+    called = threading.Event()
+    monkeypatch.setattr(app, "_update_due", lambda: False)
+    monkeypatch.setattr(app, "_forget_installed_module", called.set)
+    app._update_wake.set()
+    loop = threading.Thread(target=app._updates_loop, daemon=True)
+    loop.start()
+    try:
+        assert called.wait(5)
+    finally:
+        app._closing = True
+        app._update_wake.set()
+        loop.join(5)
 
 
 def test_a_failed_app_check_does_not_look_at_the_module(app, with_keys, with_module, monkeypatch):

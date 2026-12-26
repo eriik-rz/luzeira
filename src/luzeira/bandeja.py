@@ -1057,6 +1057,28 @@ class TrayApp:
             if not manual:
                 self._notify(t(MSG_MODULE_AVAILABLE, version=module.version))
 
+    def _forget_installed_module(self) -> None:
+        """Quita «Descargar…» del menú si el usuario ya ha instalado esa versión del
+        módulo, sin esperar a la comprobación del día (C-83). Sin red: solo lee su
+        versión. Si no se puede leer (p. ej. a medio instalar), se deja como está."""
+        offered = self._module
+        if offered is None:
+            return
+        try:
+            installed = self._module_version()
+            if installed is None or actualizar.is_newer(offered, installed, None):
+                return
+        except Exception:
+            log.exception("Fallo al mirar la versión del módulo de sensores")
+            return
+
+        def forget() -> None:
+            if self._module is offered:  # nadie ha puesto otra mientras tanto
+                self._module = None
+                self.icon.update_menu()
+
+        self._post(self._safe(forget))
+
     def _open_module_page(self) -> None:
         """Abre en el navegador la release de la que salió ``modulo.json``. No se baja ni se
         instala nada desde aquí: el instalador del módulo pide administrador (ADR-007)."""
@@ -1168,6 +1190,8 @@ class TrayApp:
                 return
             if self.config.updates is True and self._can_update() and self._update_due():
                 self.check_updates(manual=False)
+            else:
+                self._forget_installed_module()
             delay = _UPDATE_TICK
 
     def quit(self) -> None:
