@@ -234,17 +234,20 @@ class FakeGitHub:
             self.events.append("upload")
             for path in args[5:]:
                 self.uploaded[Path(path).name] = Path(path).read_bytes()
+        elif args[:2] == ["release", "edit"]:
+            assert "--draft=false" in args
+            self.events.append("publish " + Path(args[args.index("--notes-file") + 1]).name)
         else:  # pragma: no cover
             raise AssertionError(args)
 
 
-def run_sign(firmar, monkeypatch, pem, gh, commit=COMMIT):
+def run_sign(firmar, monkeypatch, pem, gh, commit=COMMIT, notes=None):
     events = gh.events
     real_read_key = firmar.read_key
     monkeypatch.setattr(
         firmar, "read_key", lambda *a: events.append("decrypt") or real_read_key(*a)
     )
-    args = argparse.Namespace(etiqueta="v0.2.0", clave=pem)
+    args = argparse.Namespace(etiqueta="v0.2.0", clave=pem, notas=notes)
     firmar.cmd_sign(
         args,
         run=gh,
@@ -287,6 +290,44 @@ def test_cmd_sign_refuses_a_build_from_another_commit(firmar, key, monkeypatch):
     assert "upload" not in gh.events and gh.uploaded == {}
 
 
+def test_cmd_sign_publishes_only_after_uploading_the_signatures(firmar, key, monkeypatch, tmp_path):
+    # La v0.2.2 se publicó a mano antes de firmarla, y publicada ya no admite ficheros.
+    notes = tmp_path / "notas.md"
+    notes.write_text("## Novedades\n", encoding="utf-8")
+    gh = FakeGitHub(b"MZ el instalador bueno")
+    run_sign(firmar, monkeypatch, key[0], gh, notes=notes)
+    assert gh.events[-2:] == ["upload", "publish notas.md"]
+
+
+def test_cmd_sign_does_not_publish_if_the_upload_fails(firmar, key, monkeypatch, tmp_path):
+    notes = tmp_path / "notas.md"
+    notes.write_text("## Novedades\n", encoding="utf-8")
+
+    class NoUpload(FakeGitHub):
+        def __call__(self, args) -> None:
+            if list(args[:2]) == ["release", "upload"]:
+                raise SystemExit("gh ha fallado: no sigo.")
+            super().__call__(args)
+
+    gh = NoUpload(b"MZ el instalador bueno")
+    with pytest.raises(SystemExit, match="gh ha fallado"):
+        run_sign(firmar, monkeypatch, key[0], gh, notes=notes)
+    assert not any(e.startswith("publish") for e in gh.events)
+
+
+@pytest.mark.parametrize("content", [None, "  \n"], ids=["no-existe", "vacias"])
+def test_cmd_sign_checks_the_notes_before_anything_else(
+    firmar, key, monkeypatch, tmp_path, content
+):
+    notes = tmp_path / "notas.md"
+    if content is not None:
+        notes.write_text(content, encoding="utf-8")
+    gh = FakeGitHub(b"MZ")
+    with pytest.raises(SystemExit, match="notas"):
+        run_sign(firmar, monkeypatch, key[0], gh, notes=notes)
+    assert gh.events == []
+
+
 def test_cmd_sign_without_the_local_tag_does_nothing(firmar, key, monkeypatch):
     gh = FakeGitHub(b"MZ")
     monkeypatch.setattr(
@@ -296,7 +337,7 @@ def test_cmd_sign_without_the_local_tag_does_nothing(firmar, key, monkeypatch):
     )
     with pytest.raises(SystemExit, match="etiqueta"):
         firmar.cmd_sign(
-            argparse.Namespace(etiqueta="v0.2.0", clave=key[0]),
+            argparse.Namespace(etiqueta="v0.2.0", clave=key[0], notas=None),
             run=gh,
             password=lambda prompt: pytest.fail("no debía pedir la contraseña"),
         )

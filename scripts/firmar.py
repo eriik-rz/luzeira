@@ -58,7 +58,11 @@ baja, exige su attestation igual que la del instalador de la app y lo comprueba 
 ``SHA256SUMS``, también antes de pedir la contraseña; después firma ``modulo.json`` (su
 manifiesto, con ``app`` = ``luzeira-sensores``: una firma de uno no vale por el otro) y
 sube ``modulo.json`` y ``modulo.json.sig``. Sin ese instalador, todo sigue como arriba.
-Publicar lo haces tú después: ``gh release edit v0.2.0 --draft=false -R eriik-rz/luzeira``.
+
+Con ``--notas notas.md``, además publica la release con esas notas, y **solo** después de
+subir las firmas. Es la forma recomendada: una release publicada ya no admite ficheros, y
+la v0.2.2 se quedó sin firmar por publicarla a mano mientras esto esperaba la contraseña.
+Sin ``--notas``, se queda en borrador y la publicas tú después.
 
 Las contraseñas se piden en una ventanita de Windows: así las escribes tú y no pasan por
 ningún registro (ni por la conversación con Claude Code, si lo lanza él).
@@ -430,6 +434,9 @@ def cmd_sign(
         sys.exit("La etiqueta es vX.Y.Z.")
     version = tag[1:]
     parse_version(version)
+    notes = args.notas
+    if notes is not None and not (notes.is_file() and notes.read_bytes().strip()):
+        sys.exit(f"No encuentro las notas, o están vacías: {notes}")
     commit = commit_of(tag)
     with tempfile.TemporaryDirectory(prefix="luzeira-firmar-") as tmp:
         folder = Path(tmp)
@@ -466,6 +473,13 @@ def cmd_sign(
             (folder / "modulo.json.sig").write_bytes(module_sig)
             uploads += ["modulo.json", "modulo.json.sig"]
         run(["release", "upload", tag, "-R", REPO, *(str(folder / name) for name in uploads)])
+        if notes is not None:
+            # Lo último, con las firmas ya subidas: publicada, la release es inmutable.
+            run([
+                "release", "edit", tag, "-R", REPO, "--notes-file", str(notes), "--draft=false",
+            ])  # fmt: skip
+            print(f"\nFirmada y publicada {tag} (commit {commit}).")
+            return
     print(
         f"\nFirmada {tag} (commit {commit}). Revisa el borrador en GitHub y, si todo está "
         f"bien, publícala:\n    gh release edit {tag} --draft=false -R {REPO}"
@@ -495,6 +509,7 @@ def main() -> None:
     s = sub.add_parser("firmar", help="firma el borrador de una release")
     s.add_argument("etiqueta", help="vX.Y.Z")
     s.add_argument("--clave", type=Path, required=True, help="el .pem de generar-clave")
+    s.add_argument("--notas", type=Path, help="publica la release con estas notas al acabar")
     s.set_defaults(func=cmd_sign)
     args = p.parse_args()
     print(lock_notice())
