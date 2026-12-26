@@ -133,6 +133,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.block { width: 100%; }
 /* «Descargar Luzeira» (solo en la demo de la web): es un enlace, no un botón. */
 .btn.download { border-color: var(--accent); color: var(--accent); text-decoration: none; white-space: nowrap; }
+/* El mismo enlace, flotando (DownloadLink.tsx). Por debajo de los diálogos (100) y los avisos. */
+.download-float {
+  position: fixed; right: 24px; bottom: 24px; z-index: 50;
+  display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px;
+  border-radius: 999px; background: #fff; color: #12182c;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(255, 255, 255, 0.16);
+  transition: transform 0.15s;
+}
+.download-float:hover { transform: translateY(-2px); }
+.download-float svg { width: 20px; height: 20px; flex: none; }
+/* En el móvil el editor es más ancho que la pantalla, y `right`/`bottom` se irían con él:
+   se coloca con vw y dvh, que miden lo que se ve. */
+@media (max-width: 700px) {
+  .download-float { right: auto; bottom: auto; left: 50vw; top: calc(100dvh - 72px); transform: translateX(-50%); }
+  .download-float:hover { transform: translateX(-50%); }
+}
+/* Que lo último del panel de la derecha se pueda subir por encima del botón. */
+.app:has(.download-float) .right .panel-body { padding-bottom: 92px; }
 
 /* --- Aviso de tema incluido --------------------------------------------------------- */
 

@@ -337,9 +337,15 @@ def test_home_keeps_the_search_console_tag():
     assert head.count(f'<meta name="google-site-verification" content="{tag_id}">') == 1
 
 
+def test_search_console_has_a_second_proof():
+    """Dos métodos, como recomienda Google: si se pierde la etiqueta, queda el fichero."""
+    name = "googled9771d392b815cd4.html"
+    assert (WEB / name).read_text(encoding="utf-8").strip() == f"google-site-verification: {name}"
+
+
 def test_the_demo_download_link_lands_on_the_install_section():
     """«Descargar Luzeira» (solo en la demo) lleva a la sección de instalar de cada idioma."""
-    bar = (REPO / "editor" / "src" / "components" / "TopBar.tsx").read_text(encoding="utf-8")
+    bar = (REPO / "editor" / "src" / "components" / "DownloadLink.tsx").read_text(encoding="utf-8")
     assert "'../#instalar' : '../en/#instalar'" in bar
     for rel in ("index.html", "en/index.html"):
         assert (WEB / rel).read_text(encoding="utf-8").count('id="instalar"') == 1

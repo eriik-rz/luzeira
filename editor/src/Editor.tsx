@@ -19,6 +19,7 @@ import { useIdioma, useT } from './i18n/contexto.ts'
 import { LayersPanel } from './components/LayersPanel.tsx'
 import { PropertiesPanel } from './components/PropertiesPanel.tsx'
 import { ThemePanel } from './components/ThemePanel.tsx'
+import { DownloadLink } from './components/DownloadLink.tsx'
 import { TopBar, type SaveStatus } from './components/TopBar.tsx'
 import { Tooltips } from './components/Tooltips.tsx'
 import { IconGrid, IconWarn } from './components/icons.tsx'
@@ -830,6 +831,7 @@ export function Editor({ api, info: initialInfo, initialThemes, initialName }: P
           <ThemePanel theme={theme} issues={issues} services={services} dispatch={dispatch} />
         )}
       </aside>
+      <DownloadLink floating />
 
       {dialog?.kind === 'saveAs' && (
         <SaveAsDialog
