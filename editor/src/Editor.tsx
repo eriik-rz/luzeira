@@ -2,8 +2,8 @@
 // con tiempo: guardado automático (800 ms), vista previa (300 ms, cancelando la
 // anterior), lectura de sensores y atajos de teclado.
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { ApiError, errorMessage, type EditorApi, type Info, type MissingGlyphs, type SensorInfo, type ThemeSummary } from './api.ts'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { ApiError, errorMessage, type EditorApi, type Info, type MissingGlyphs, type SensorInfo, type ThemeDocument, type ThemeSummary } from './api.ts'
 import { initialState, reducer, selectedWidget, indexOfId } from './model/editorState.ts'
 import { applyBlock, applyBlockText, appliedMessage, deletedMessage, DEFAULT_THEME, type ApplyBlock, flushOutcome, isDroppableImage, missingGlyphsMessage, type FlushResult, type SaveOutcome } from './model/contract.ts'
 import { formatClock } from './model/format.ts'
@@ -147,35 +147,53 @@ export function Editor({ api, info: initialInfo, initialThemes, initialName }: P
 
   // --- Carga de un tema -------------------------------------------------------------
   const savedRef = useRef<Theme | null>(null) // último tema guardado (por referencia)
-  const openedRef = useRef<Theme | null>(null) // cómo estaba al abrirlo (para «Restaurar»)
+  // Cómo estaba al abrirlo (para «Restaurar»). Es estado y no ref porque se usa al pintar.
+  const [opened, setOpened] = useState<Theme | null>(null)
+  const showTheme = useCallback((doc: ThemeDocument) => {
+    const t = normalizeTheme(doc.theme)
+    savedRef.current = t
+    setOpened(t)
+    setCurrent({ name: doc.name, builtin: doc.builtin, files: doc.files })
+    dispatch({ type: 'load', theme: t })
+    setServerIssues([])
+    setPreviewIssues([])
+    setPreviewError(null)
+    setStatus({ kind: doc.builtin ? 'readonly' : 'saved' })
+    setLoadError(null)
+  }, [])
   const loadTheme = useCallback(
     async (name: string) => {
       try {
-        const doc = await api.getTheme(name)
-        const t = normalizeTheme(doc.theme)
-        savedRef.current = t
-        openedRef.current = t
-        setCurrent({ name: doc.name, builtin: doc.builtin, files: doc.files })
-        dispatch({ type: 'load', theme: t })
-        setServerIssues([])
-        setPreviewIssues([])
-        setPreviewError(null)
-        setStatus({ kind: doc.builtin ? 'readonly' : 'saved' })
-        setLoadError(null)
+        showTheme(await api.getTheme(name))
       } catch (e) {
         setLoadError(errorMessage(e))
       }
     },
-    [api],
+    [api, showTheme],
   )
 
   useEffect(() => {
-    void loadTheme(initialName)
-  }, [loadTheme, initialName])
+    let alive = true
+    api
+      .getTheme(initialName)
+      .then((doc) => {
+        if (alive) showTheme(doc)
+      })
+      .catch((e: unknown) => {
+        if (alive) setLoadError(errorMessage(e))
+      })
+    return () => {
+      alive = false
+    }
+  }, [api, initialName, showTheme])
 
   // --- Guardado automático ------------------------------------------------------------
+  // Las refs con «lo último» se ponen al día en un useLayoutEffect: React no deja tocarlas
+  // al pintar, y así ya están listas cuando corren los useEffect y los eventos.
   const latest = useRef({ theme, current })
-  latest.current = { theme, current }
+  useLayoutEffect(() => {
+    latest.current = { theme, current }
+  }, [theme, current])
   const saveTimer = useRef<number | null>(null)
   const saveChain = useRef<Promise<unknown>>(Promise.resolve())
   /** Cómo acabó el último guardado (para decirle a la ventana si queda algo). */
@@ -426,7 +444,9 @@ export function Editor({ api, info: initialInfo, initialThemes, initialName }: P
   )
 
   const stateRef = useRef(state)
-  stateRef.current = state
+  useLayoutEffect(() => {
+    stateRef.current = state
+  }, [state])
   const removeWidget = useCallback(
     (id: string) => {
       const doc = stateRef.current.present
@@ -527,7 +547,7 @@ export function Editor({ api, info: initialInfo, initialThemes, initialName }: P
       // Se conserva el historial: el tema pasa a ser el nuevo y ya está guardado tal cual
       // (mismo objeto), así que el guardado automático no tiene nada que hacer.
       savedRef.current = edited
-      openedRef.current = edited
+      setOpened(edited)
       setServerIssues([])
       setStatus({ kind: 'saved' })
       setCurrent({ name: newName, builtin: false, files: current.files })
@@ -585,7 +605,7 @@ export function Editor({ api, info: initialInfo, initialThemes, initialName }: P
   /** «Restaurar»: el tema vuelve a como estaba al abrirlo (se puede deshacer). */
   const restore = () => {
     setDialog(null)
-    if (openedRef.current) dispatch({ type: 'replaceTheme', theme: openedRef.current })
+    if (opened) dispatch({ type: 'replaceTheme', theme: opened })
     toast(t('editor.restaurado'), 'ok')
   }
 
@@ -612,7 +632,9 @@ export function Editor({ api, info: initialInfo, initialThemes, initialName }: P
 
   // --- Atajos de teclado ------------------------------------------------------------
   const keyState = useRef({ selectedId: state.selectedId, dialog, addWidget })
-  keyState.current = { selectedId: state.selectedId, dialog, addWidget }
+  useLayoutEffect(() => {
+    keyState.current = { selectedId: state.selectedId, dialog, addWidget }
+  }, [state.selectedId, dialog, addWidget])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const { selectedId, dialog: d } = keyState.current
@@ -689,7 +711,7 @@ export function Editor({ api, info: initialInfo, initialThemes, initialName }: P
         onApply={requestApply}
         onSave={() => void saveNow()}
         onRestore={() => setDialog({ kind: 'restore' })}
-        canRestore={theme !== openedRef.current}
+        canRestore={theme !== opened}
         onDeleteTheme={() =>
           void api
             .info()

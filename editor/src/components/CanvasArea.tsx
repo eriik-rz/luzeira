@@ -123,7 +123,8 @@ export function CanvasArea(props: Props) {
       d.mode === 'move'
         ? moveBox(d.start, dx, dy, screen, useSnap)
         : resizeBox(d.start, d.mode, dx, dy, screen, useSnap)
-    dispatch({ type: 'setBox', id: d.id, box, mergeKey: d.key, at: Date.now() })
+    // Un arrastre se funde por su clave, sin mirar la hora: vale la del propio evento.
+    dispatch({ type: 'setBox', id: d.id, box, mergeKey: d.key, at: e.timeStamp })
   }
 
   const end = (e: ReactPointerEvent) => {

@@ -10,10 +10,8 @@
 # - Permisos mínimos por job; ninguno por defecto. Tres jobs: «build» ejecuta el código de
 #   las dependencias (npm, uv, pytest) SIN poder firmar nada; «attest» solo baja lo
 #   construido y lo atestigua (id-token); «release» crea el borrador (R3-05).
-# - npm sin scripts de instalación (npm_config_ignore_scripts): el único paquete que trae
-#   uno en Windows es esbuild (fsevents también lo trae, pero es solo de macOS y aquí no se
-#   instala), y su postinstall solo comprueba el binario, que llega igual por su
-#   dependencia opcional @esbuild/win32-x64.
+# - npm sin scripts de instalación (npm_config_ignore_scripts): ningún paquete los necesita.
+#   Desde Vite 8 (sin esbuild) solo trae uno fsevents, que es de macOS y aquí no se instala.
 # - Actions fijadas por SHA (resueltos con la API de GitHub el 2026-11-18).
 # - Sin caché en la build de release (una caché envenenada acabaría dentro del instalador).
 # - Python embebible e Inno Setup verificados por SHA-256 antes de usarlos.
